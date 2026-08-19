@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Personal Expense Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            width: 700px;
+            max-width: 95%;
+            margin: auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #cccccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333333;
+        }
+
+        h2 {
+            color: #444444;
+            border-bottom: 1px solid #dddddd;
+            padding-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #bbbbbb;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #333333;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #555555;
+        }
+
+        .summary {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f1f1f1;
+            border-radius: 8px;
+        }
+
+        .summary p {
+            font-size: 17px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            border: 1px solid #cccccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #333333;
+            color: white;
+        }
+
+        .savings {
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Personal Expense Calculator</h1>
+
+        <!-- Income Section -->
+        <h2>Income Details</h2>
+
+        <label for="income">Enter Monthly Income:</label>
+        <input type="number" id="income" placeholder="Enter income">
+
+        <!-- Expense Section -->
+        <h2>Expense Details</h2>
+
+        <label for="expenseAmount">Expense Amount:</label>
+        <input type="number" id="expenseAmount" placeholder="Enter expense amount">
+
+        <label for="category">Expense Category:</label>
+        <select id="category">
+            <option value="">Select Category</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Education">Education</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Others">Others</option>
+        </select>
+
+        <button onclick="addExpense()">Add Expense</button>
+
+        <p id="message"></p>
+
+        <!-- Expense Table -->
+        <h2>Expense List</h2>
+
+        <table id="expenseTable">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody id="expenseBody">
+            </tbody>
+        </table>
+
+        <!-- Summary -->
+        <div class="summary">
+
+            <h2>Summary Report</h2>
+
+            <p>
+                <strong>Income:</strong>
+                ₹<span id="displayIncome">0</span>
+            </p>
+
+            <p>
+                <strong>Total Expense:</strong>
+                ₹<span id="totalExpense">0</span>
+            </p>
+
+            <p class="savings">
+                <strong>Savings:</strong>
+                ₹<span id="savings">0</span>
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span id="status">No expenses added</span>
+            </p>
+
+        </div>
+
+        <button onclick="clearAll()">Clear All</button>
+
+    </div>
+
+
+    <script>
+
+        // Array to store all expenses
+        let expenses = [];
+
+
+        // Function to add expense
+        function addExpense() {
+
+            let income = Number(document.getElementById("income").value);
+            let amount = Number(document.getElementById("expenseAmount").value);
+            let category = document.getElementById("category").value;
+
+            let message = document.getElementById("message");
+
+
+            // Validation
+            if (income <= 0) {
+                message.innerHTML = "Please enter a valid income.";
+                message.className = "error";
+                return;
+            }
+
+            if (amount <= 0) {
+                message.innerHTML = "Please enter a valid expense amount.";
+                message.className = "error";
+                return;
+            }
+
+            if (category === "") {
+                message.innerHTML = "Please select an expense category.";
+                message.className = "error";
+                return;
+            }
+
+
+            // Add expense to array
+            expenses.push({
+                category: category,
+                amount: amount
+            });
+
+
+            message.innerHTML = "Expense added successfully!";
+            message.className = "success";
+
+
+            // Clear expense inputs
+            document.getElementById("expenseAmount").value = "";
+            document.getElementById("category").value = "";
+
+
+            // Update the table
+            displayExpenses();
+
+            // Update summary
+            calculateSummary();
+        }
+
+
+        // Function to display expenses
+        function displayExpenses() {
+
+            let expenseBody = document.getElementById("expenseBody");
+
+            expenseBody.innerHTML = "";
+
+
+            for (let i = 0; i < expenses.length; i++) {
+
+                let row = document.createElement("tr");
+
+                row.innerHTML =
+                    "<td>" + (i + 1) + "</td>" +
+                    "<td>" + expenses[i].category + "</td>" +
+                    "<td>₹" + expenses[i].amount.toFixed(2) + "</td>";
+
+                expenseBody.appendChild(row);
+            }
+        }
+
+
+        // Function to calculate summary
+        function calculateSummary() {
+
+            let income = Number(document.getElementById("income").value);
+
+            let total = 0;
+
+
+            // Calculate total expense using loop
+            for (let i = 0; i < expenses.length; i++) {
+
+                total = total + expenses[i].amount;
+            }
+
+
+            // Calculate savings
+            let savings = income - total;
+
+
+            // Display values
+            document.getElementById("displayIncome").innerHTML =
+                income.toFixed(2);
+
+            document.getElementById("totalExpense").innerHTML =
+                total.toFixed(2);
+
+            document.getElementById("savings").innerHTML =
+                savings.toFixed(2);
+
+
+            // Check savings condition
+            let status = document.getElementById("status");
+
+
+            if (savings > 0) {
+
+                status.innerHTML = "You have savings.";
+                status.className = "success";
+
+            }
+            else if (savings === 0) {
+
+                status.innerHTML = "No savings.";
+                status.className = "";
+
+            }
+            else {
+
+                status.innerHTML = "Expenses exceed your income.";
+                status.className = "error";
+            }
+        }
+
+
+        // Function to clear everything
+        function clearAll() {
+
+            expenses = [];
+
+            document.getElementById("income").value = "";
+            document.getElementById("expenseAmount").value = "";
+            document.getElementById("category").value = "";
+
+            document.getElementById("expenseBody").innerHTML = "";
+
+            document.getElementById("displayIncome").innerHTML = "0";
+            document.getElementById("totalExpense").innerHTML = "0";
+            document.getElementById("savings").innerHTML = "0";
+
+            document.getElementById("status").innerHTML =
+                "No expenses added";
+
+            document.getElementById("message").innerHTML = "";
+        }
+
+    </script>
+
+</body>
+</html>
